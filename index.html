@@ -7,67 +7,109 @@
 <title>MINEXA - Your AI Space</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#080e20;color:white;min-height:100vh}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202a43}
-.logo{font-size:28px;font-weight:800;letter-spacing:3px}
-.logo span{color:#8b9dff}
-.tag{color:#9ba9c9;font-size:12px}
-main{max-width:900px;margin:65px auto;padding:20px;text-align:center}
-h1{font-size:42px;margin-bottom:15px}
-h1 span{color:#8b9dff}
-.sub{color:#aab5d0;line-height:1.6;margin-bottom:35px}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0}
-.tool{background:#111b34;border:1px solid #273554;border-radius:15px;padding:22px 10px;color:white;cursor:pointer}
-.tool:hover,.tool.active{border-color:#899aff;background:#1a2748}
+body{font-family:Arial,sans-serif;background:#080d18;color:#f5f7ff;min-height:100vh}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263249}
+.logo{font-size:27px;font-weight:800;letter-spacing:2px}
+.logo span,h1 span{color:#8b9dff}
+.tag{font-size:11px;color:#aab5d0;letter-spacing:2px}
+main{max-width:950px;margin:55px auto;padding:20px}
+h1{font-size:40px;margin-bottom:12px}
+.sub{color:#aab5d0;line-height:1.7;margin-bottom:30px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:25px}
+.tool{background:#111b30;border:1px solid #293753;border-radius:13px;padding:19px;cursor:pointer;color:white;text-align:left}
+.tool:hover,.tool.active{border-color:#8b9dff;background:#192747}
 .tool b{display:block;margin-bottom:8px;font-size:16px}
-.tool small{color:#9ba9c9}
-.chat{background:#111b34;border:1px solid #273554;border-radius:18px;padding:15px;display:flex;gap:10px}
-textarea{flex:1;resize:vertical;min-height:55px;background:transparent;border:0;outline:0;color:white;font-size:15px;padding:12px}
-button{background:#8194ff;color:#080e20;border:0;border-radius:12px;padding:14px 20px;font-weight:bold;cursor:pointer}
-#status{color:#9ba9c9;margin-top:18px;font-size:13px;min-height:20px}
-footer{color:#647291;text-align:center;padding:35px;font-size:12px}
-@media(max-width:600px){h1{font-size:32px}.tools{grid-template-columns:repeat(2,1fr)}main{margin:35px auto}}
+.tool small{color:#aab5d0}
+.panel{background:#111b30;border:1px solid #293753;border-radius:15px;padding:22px}
+.panel h2{font-size:20px;margin-bottom:12px}
+textarea{width:100%;min-height:115px;background:#080d18;border:1px solid #35435f;border-radius:10px;color:white;padding:15px;font-size:15px;resize:vertical}
+input[type=file]{max-width:100%;margin:15px 0}
+button{background:#8194ff;color:#080d18;border:0;border-radius:9px;padding:12px 20px;font-weight:bold;cursor:pointer;margin-top:12px}
+button:hover{background:#aab5ff}
+#output{margin-top:20px;padding:15px;background:#080d18;border-radius:10px;color:#dce3ff;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+#status{color:#9ba9c9;margin-top:15px;font-size:13px}
+footer{text-align:center;color:#74819c;padding:30px;font-size:12px}
+@media(max-width:600px){.tools{grid-template-columns:repeat(2,1fr)}h1{font-size:32px}main{margin:25px auto}}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">M<span>INEXA</span></div>
-<div class="tag">YOUR AI. YOUR SPACE.</div>
+<div class="tag">YOUR AI SPACE</div>
 </header>
+
 <main>
 <h1>Welcome to <span>MINEXA</span></h1>
-<p class="sub">One space. Multiple possibilities.<br>Explore your ideas with AI.</p>
+<p class="sub">One space. Multiple possibilities.<br>Explore your all-in-one AI workspace.</p>
+
 <div class="tools">
-<div class="tool active" onclick="choose('AI Chat',this)"><b>✦ AI Chat</b><small>Ask anything</small></div>
-<div class="tool" onclick="choose('Web Search',this)"><b>⌕ Web Search</b><small>Find information</small></div>
-<div class="tool" onclick="choose('AI Writing',this)"><b>✎ AI Writing</b><small>Create content</small></div>
-<div class="tool" onclick="choose('AI Coding',this)"><b>⌘ AI Coding</b><small>Build and learn</small></div>
-<div class="tool" onclick="choose('PDF Assistant',this)"><b>▤ PDF Assistant</b><small>Understand documents</small></div>
-<div class="tool" onclick="choose('Image Generation',this)"><b>✧ Image Studio</b><small>Create images</small></div>
+<button class="tool active" onclick="choose('AI Chat',this)">💬<b>AI Chat</b><small>Ask anything</small></button>
+<button class="tool" onclick="choose('Web Search',this)">🌐<b>Web Search</b><small>Find information</small></button>
+<button class="tool" onclick="choose('AI Writing',this)">✍️<b>AI Writing</b><small>Create content</small></button>
+<button class="tool" onclick="choose('AI Coding',this)">💻<b>AI Coding</b><small>Code and explain</small></button>
+<button class="tool" onclick="choose('PDF Assistant',this)">📄<b>PDF Assistant</b><small>Upload documents</small></button>
+<button class="tool" onclick="choose('Image Generation',this)">🎨<b>Image Generation</b><small>Create images</small></button>
 </div>
-<div class="chat">
+
+<section class="panel">
+<h2 id="heading">💬 AI Chat</h2>
 <textarea id="prompt" placeholder="Ask MINEXA anything..."></textarea>
-<button onclick="send()">Send ↗</button>
-</div>
-<p id="status">Choose a tool and start exploring.</p>
+<div id="upload"></div>
+<button onclick="runTool()">Continue →</button>
+<div id="output">Welcome to MINEXA! Choose a tool and enter your request.</div>
+<p id="status">First version · AI services not connected yet</p>
+</section>
 </main>
-<footer>MINEXA © 2026 · Built for everyone</footer>
+
+<footer>MINEXA © 2026 · Beyond Limits. Beyond Ordinary.</footer>
+
 <script>
 let selected="AI Chat";
+
 function choose(name,el){
 selected=name;
 document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));
 el.classList.add('active');
-document.getElementById('status').textContent=name+" selected.";
+document.getElementById('heading').textContent=name;
+document.getElementById('output').textContent="You selected "+name+". Enter your request below.";
+document.getElementById('prompt').placeholder="Enter your "+name+" request...";
+document.getElementById('upload').innerHTML=name==="PDF Assistant"?'<input type="file" id="pdf" accept=".pdf">':"";
 }
-function send(){
-let q=document.getElementById('prompt').value.trim();
-if(!q){
-document.getElementById('status').textContent="Please type your question first.";
+
+function runTool(){
+let value=document.getElementById('prompt').value.trim();
+let out=document.getElementById('output');
+
+if(selected==="Web Search"){
+if(!value){out.textContent="Enter something to search.";return;}
+window.open("https://www.google.com/search?q="+encodeURIComponent(value),"_blank");
+out.textContent="Your search has been opened in Google.";
 return;
 }
-document.getElementById('status').textContent="Your "+selected+" request: "+q+" — AI connection will be added in the next development step.";
+
+if(selected==="PDF Assistant"){
+let file=document.getElementById('pdf')?.files[0];
+if(!file){out.textContent="Please select a PDF file.";return;}
+out.textContent="Selected PDF: "+file.name+"\nPDF analysis will be available after connecting a document processing service.";
+return;
+}
+
+if(!value){out.textContent="Please enter your request first.";return;}
+
+if(selected==="AI Chat"){
+out.textContent="Your message:\n"+value+"\n\nAI Chat interface is ready. Connect an AI model to receive real AI responses.";
+}
+else if(selected==="AI Writing"){
+out.textContent="Writing request:\n"+value+"\n\nAI Writing is ready for an AI model connection.";
+}
+else if(selected==="AI Coding"){
+out.textContent="Coding request:\n"+value+"\n\nAI Coding is ready for an AI model connection.";
+}
+else{
+out.textContent="Image prompt:\n"+value+"\n\nConnect an image generation service to create your image.";
+}
 }
 </script>
 </body>
 </html>
+
