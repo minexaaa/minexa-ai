@@ -1681,6 +1681,7 @@
         { id: "qwen2.5-coder:7b", name: "Qwen 2.5 Coder", provider: "Alibaba / Ollama", category: "Coding", desc: "Specialized in code generation, debugging, and refactoring." },
         { id: "mistral", name: "Mistral 7B", provider: "Mistral AI", category: "Writing & Chat", desc: "Balanced open model for clear writing and instruction following." },
         { id: "gemma2:9b", name: "Gemma 2 (9B)", provider: "Google Open Weights", category: "General", desc: "Compact high-efficiency open weights model." },
+        { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", provider: "Google Gemini API", category: "Cloud API", desc: "Google Gemini fast model via AI Studio API key." },
         { id: "gpt-4o-mini", name: "GPT-4o Mini (BYOK)", provider: "OpenAI-Compatible", category: "Cloud API", desc: "Use when connected to an OpenAI-compatible API endpoint." }
       ];
 
@@ -1803,7 +1804,7 @@
         if (state.apiConfig.preset === "gemini") {
           const key = state.apiConfig.apiKey.trim();
           if (!key) throw new Error("Google Gemini API key missing. Open API Settings and paste your AI Studio key.");
-          const model = state.activeModel.startsWith("gemini-") ? state.activeModel : "gemini-2.5-flash";
+          const model = state.activeModel.startsWith("gemini-") ? state.activeModel : "gemini-3.8-flash";
           const systemMessage = messagesArray.find((m) => m.role === "system");
           const contents = messagesArray.filter((m) => m.role !== "system").map((m) => ({
             role: m.role === "assistant" ? "model" : "user",
@@ -2858,8 +2859,12 @@
         } else if (val === "gemini") {
           $("apiBaseUrlInput").value = "https://generativelanguage.googleapis.com";
           $("apiKeyInput").placeholder = "Paste your Google AI Studio API key";
+          state.activeModel = "gemini-3.8-flash";
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_MODEL, state.activeModel);
+          updateConnectionUI();
         } else {
           $("apiBaseUrlInput").value = "";
+          $("apiKeyInput").placeholder = "Leave blank for local Ollama, or paste your API key";
         }
       });
 
@@ -2911,7 +2916,7 @@
           }
           resultEl.textContent = "Testing Gemini connection...";
           try {
-            const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+            const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(key)}`;
             const testRes = await fetch(testUrl, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
