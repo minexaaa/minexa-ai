@@ -1588,6 +1588,7 @@
             <option value="ollama">Ollama Local (http://localhost:11434 — Free, No Key)</option>
             <option value="lmstudio">LM Studio Local (http://localhost:1234/v1 — Free, No Key)</option>
             <option value="openai_compat">OpenAI-Compatible Endpoint (Groq / OpenRouter / Custom)</option>
+            <option value="gemini">Google Gemini API (AI Studio Key)</option>
           </select>
         </div>
 
@@ -1798,6 +1799,40 @@
 
         const url = state.apiConfig.chatUrl.trim();
         const headers = { "Content-Type": "application/json" };
+
+        if (state.apiConfig.preset === "gemini") {
+          const key = state.apiConfig.apiKey.trim();
+          if (!key) throw new Error("Google Gemini API key missing. Open API Settings and paste your AI Studio key.");
+          const model = state.activeModel.startsWith("gemini-") ? state.activeModel : "gemini-2.5-flash";
+          const systemMessage = messagesArray.find((m) => m.role === "system");
+          const contents = messagesArray.filter((m) => m.role !== "system").map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }]
+          }));
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              ...(systemMessage ? { systemInstruction: { parts: [{ text: systemMessage.content }] } } : {}),
+              contents,
+              generationConfig: {
+                temperature: Number(state.params.temperature),
+                maxOutputTokens: Number(state.params.maxTokens)
+              }
+            })
+          });
+          if (!response.ok) {
+            const errText = await response.text().catch(() => "");
+            throw new Error(`Gemini HTTP ${response.status}: ${errText.slice(0, 220) || response.statusText}`);
+          }
+          const data = await response.json();
+          const answer = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("").trim();
+          if (!answer) throw new Error(data?.promptFeedback?.blockReason || "Gemini returned no text. Check the model and API key.");
+          return answer;
+        }
+
+        if (!url) throw new Error("API endpoint URL is missing.");
         if (state.apiConfig.apiKey && state.apiConfig.apiKey.trim()) {
           headers["Authorization"] = `Bearer ${state.apiConfig.apiKey.trim()}`;
         }
@@ -2820,6 +2855,9 @@
           $("apiBaseUrlInput").value = "http://localhost:1234/v1/chat/completions";
         } else if (val === "openai_compat") {
           $("apiBaseUrlInput").value = "https://api.groq.com/openai/v1/chat/completions";
+        } else if (val === "gemini") {
+          $("apiBaseUrlInput").value = "https://generativelanguage.googleapis.com";
+          $("apiKeyInput").placeholder = "Paste your Google AI Studio API key";
         } else {
           $("apiBaseUrlInput").value = "";
         }
@@ -2865,6 +2903,30 @@
         const url = $("apiBaseUrlInput").value.trim();
         const key = $("apiKeyInput").value.trim();
         const resultEl = $("apiTestResult");
+
+        if ($("apiPresetSelect").value === "gemini") {
+          if (!key) {
+            resultEl.textContent = "Paste your Google AI Studio API key first.";
+            return;
+          }
+          resultEl.textContent = "Testing Gemini connection...";
+          try {
+            const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+            const testRes = await fetch(testUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: "Reply with OK" }] }] })
+            });
+            if (!testRes.ok) {
+              const errTxt = await testRes.text().catch(() => "");
+              throw new Error(`HTTP ${testRes.status}: ${errTxt.slice(0, 180)}`);
+            }
+            resultEl.textContent = "✅ Gemini connection succeeded. Save the settings to start chatting.";
+          } catch (err) {
+            resultEl.textContent = `❌ Gemini connection failed: ${err.message}`;
+          }
+          return;
+        }
 
         if (!url) {
           resultEl.textContent = "Enter a Chat Completions Endpoint URL to test.";
