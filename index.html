@@ -1927,17 +1927,17 @@
         const imgConnected = isImageApiConnected();
 
         $("sidebarStatusDot").classList.toggle("connected", connected);
-        $("sidebarStatusTitle").textContent = connected ? `Connected (${state.apiConfig.preset})` : "API Not Connected";
-        $("sidebarStatusSub").textContent = connected ? state.apiConfig.chatUrl : "Click to configure backend";
+        $("sidebarStatusTitle").textContent = connected ? `Backend Configured (${state.apiConfig.preset})` : "API Not Connected";
+        $("sidebarStatusSub").textContent = connected ? "API key not verified — run Test Reachability" : "Click to configure backend";
         $("topbarModelName").textContent = state.activeModel;
-        $("chatStatusHint").textContent = connected ? `Ready (${state.activeModel})` : "API required";
+        $("chatStatusHint").textContent = connected ? `Configured — test API key (${state.activeModel})` : "API required";
 
         const banners = [
-          { el: $("chatApiBanner"), ok: connected, msg: `Connected to <strong>${escapeHtml(state.apiConfig.chatUrl)}</strong> using model <strong>${escapeHtml(state.activeModel)}</strong>.` },
-          { el: $("writingApiBanner"), ok: connected, msg: `AI Writing backend connected (<strong>${escapeHtml(state.activeModel)}</strong>).` },
-          { el: $("codingApiBanner"), ok: connected, msg: `AI Coding backend connected (<strong>${escapeHtml(state.activeModel)}</strong>). Sandbox preview is always active.` },
-          { el: $("pdfApiBanner"), ok: connected, msg: `AI Document Q&A backend connected (<strong>${escapeHtml(state.activeModel)}</strong>).` },
-          { el: $("searchApiBanner"), ok: connected, msg: `Live Wikipedia Search &amp; AI Synthesis backend both active (<strong>${escapeHtml(state.activeModel)}</strong>).` },
+          { el: $("chatApiBanner"), ok: connected, msg: `Backend configured for <strong>${escapeHtml(state.apiConfig.chatUrl || state.apiConfig.preset)}</strong> with model <strong>${escapeHtml(state.activeModel)}</strong>. Run Test Reachability to verify the API key before chatting.` },
+          { el: $("writingApiBanner"), ok: connected, msg: `AI Writing backend configured (<strong>${escapeHtml(state.activeModel)}</strong>); API key verification is required.` },
+          { el: $("codingApiBanner"), ok: connected, msg: `AI Coding backend configured (<strong>${escapeHtml(state.activeModel)}</strong>); API key verification is required. Sandbox preview is always active.` },
+          { el: $("pdfApiBanner"), ok: connected, msg: `AI Document Q&A backend configured (<strong>${escapeHtml(state.activeModel)}</strong>); API key verification is required.` },
+          { el: $("searchApiBanner"), ok: connected, msg: `AI Search backend configured (<strong>${escapeHtml(state.activeModel)}</strong>); API key verification is required.` },
           { el: $("imageApiBanner"), ok: imgConnected, msg: `Image API connected (<strong>${escapeHtml(state.apiConfig.imgType)}</strong>).` }
         ];
 
